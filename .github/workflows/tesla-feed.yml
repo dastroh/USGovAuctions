@@ -1,0 +1,23 @@
+name: Tesla auction feed
+on:
+  schedule:
+    - cron: "0 13 * * *"   # daily, 13:00 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: python treasury_tesla_rss.py
+      - run: |
+          git config user.name "feed-bot"
+          git config user.email "feed-bot@users.noreply.github.com"
+          git add feed.xml
+          git diff --cached --quiet || git commit -m "Update feed"
+          git push
